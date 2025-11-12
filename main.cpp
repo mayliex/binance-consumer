@@ -16,15 +16,15 @@
 #include "include/session_controller.h"
 #include "include/kafka_client.h"
 
-
-
 int main(int argc, char** argv)
 {
     auto const host = "stream.testnet.binance.vision";
     auto const port = "443";
     auto const endpoint = "/ws/btcusdt@trade";
 
-    std::shared_ptr<kafka_client> kc = std::make_shared<kafka_client>();
+    auto kafka_host = "localhost:19092";
+
+    std::shared_ptr<kafka_client> kc = std::make_shared<kafka_client>(kafka_host);
 
     session_controller sc{kc};
     sc.run(host, port, endpoint);

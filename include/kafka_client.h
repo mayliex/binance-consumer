@@ -5,13 +5,11 @@
 #ifndef BINANCE_CONSUMER_KAFKA_CLIENT_H
 #define BINANCE_CONSUMER_KAFKA_CLIENT_H
 
+#include <iostream>
 #include <unistd.h>
-
-#include "../dependencies/librdkafka/rdkafka.h"
-#include "../dependencies/librdkafka/rdkafkacpp.h"
-
-char hostname[128] = "localhost:19092";
-char errstr[512];
+#include <unordered_map>
+#include <librdkafka/rdkafka.h>
+#include <librdkafka/rdkafkacpp.h>
 
 class kafka_client {
     rd_kafka_conf_t* conf_;
@@ -20,23 +18,21 @@ class kafka_client {
     std::unordered_map<char*, rd_kafka_topic_t*> topic_map_;
 
 public:
-    kafka_client() {
+    kafka_client(const char* hostname) {
+        char errstr[512];
+
         conf_ = rd_kafka_conf_new();
 
-        if (gethostname(hostname, sizeof(hostname))) {
-            fprintf(stderr, "%% Failed to lookup hostname\n");
+
+        if (rd_kafka_conf_set(conf_, "client.id", "binance_consumer",
+                              errstr, sizeof(errstr)) != RD_KAFKA_CONF_OK) {
+            fprintf(stderr, "kafka_client: %% %s\n", errstr);
             exit(1);
         }
 
-        if (rd_kafka_conf_set(conf_, "binance-consumer", hostname,
+        if (rd_kafka_conf_set(conf_, "bootstrap.servers", hostname,
                               errstr, sizeof(errstr)) != RD_KAFKA_CONF_OK) {
-            fprintf(stderr, "%% %s\n", errstr);
-            exit(1);
-        }
-
-        if (rd_kafka_conf_set(conf_, "bootstrap.servers", "localhost:9092",
-                              errstr, sizeof(errstr)) != RD_KAFKA_CONF_OK) {
-            fprintf(stderr, "%% %s\n", errstr);
+            fprintf(stderr, "kafka_client: %% %s\n", errstr);
             exit(1);
         }
 
@@ -44,7 +40,7 @@ public:
 
         if (rd_kafka_topic_conf_set(topic_conf_, "acks", "all",
                               errstr, sizeof(errstr)) != RD_KAFKA_CONF_OK) {
-            fprintf(stderr, "%% %s\n", errstr);
+            fprintf(stderr, "kafka_client: %% %s\n", errstr);
             exit(1);
         }
 
@@ -52,11 +48,12 @@ public:
         rd_kafka_t *rk;
         if (!(rk = rd_kafka_new(RD_KAFKA_PRODUCER, conf_,
                                errstr, sizeof(errstr)))) {
-            fprintf(stderr, "%% Failed to create new consumer: %s\n", errstr);
+            fprintf(stderr, "kafka_client: %% Failed to create new consumer: %s\n", errstr);
             exit(1);
         }
 
         rk_ = rk;
+        printf("kafka_client: created\n");
     }
 
     void write(char* topic, void* payload, int payload_len, const char* key, int key_len) {
