@@ -5,6 +5,8 @@
 #ifndef BINANCE_CONSUMER_SESSION_H
 #define BINANCE_CONSUMER_SESSION_H
 
+#include <utility>
+
 #include "kafka_client.h"
 #include "namespaces.h"
 
@@ -21,7 +23,8 @@ public:
     explicit
     session(net::io_context& ioc, ssl::context& ctx, std::shared_ptr<kafka_client> kc)
         : resolver_(net::make_strand(ioc)),
-    ws_(net::make_strand(ioc), ctx)
+    ws_(net::make_strand(ioc), ctx),
+    kafka_client_(std::move(kc))
     {}
 
     void

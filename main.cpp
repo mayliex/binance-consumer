@@ -29,5 +29,6 @@ int main(int argc, char** argv)
     session_controller sc{kc};
     sc.run(host, port, endpoint);
 
+    printf("exited\n");
     return EXIT_SUCCESS;
 }

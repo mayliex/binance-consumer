@@ -179,9 +179,10 @@ session::on_read(
 
     std::cout << beast::make_printable(buffer_.data()) << " by thread ID:" << std::hash<std::thread::id>()(std::this_thread::get_id()) << std::endl;
 
-    kafka_client_->write("binance_btcusdt", buffer_.data().data(), buffer_.size(), "insert", 6);
+    kafka_client_->write("binance_btcusdt", buffer_.data().data(), buffer_.size());
 
-    printf("message sent");
+    printf("message sent\n");
+
     // Close the WebSocket connection
     ws_.async_close(websocket::close_code::normal,
         beast::bind_front_handler(
