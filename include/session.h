@@ -17,14 +17,20 @@ class session : public std::enable_shared_from_this<session> {
     std::string host_;
     std::string endpoint_;
     std::shared_ptr<kafka_client> kafka_client_;
+    const char* kafka_topic_;
 public:
 
     // Resolver and socket require an io_context
     explicit
-    session(net::io_context& ioc, ssl::context& ctx, std::shared_ptr<kafka_client> kc)
-        : resolver_(net::make_strand(ioc)),
-    ws_(net::make_strand(ioc), ctx),
-    kafka_client_(std::move(kc))
+    session(
+        net::io_context& ioc,
+        ssl::context& ctx,
+        std::shared_ptr<kafka_client> kc,
+        const char* kafka_topic)
+        :   resolver_(net::make_strand(ioc)),
+            ws_(net::make_strand(ioc), ctx),
+            kafka_client_(std::move(kc)),
+            kafka_topic_(kafka_topic)
     {}
 
     void
@@ -35,30 +41,30 @@ public:
 
     void
     on_resolve(
-        beast::error_code ec,
-        tcp::resolver::results_type results);
+        const beast::error_code &ec,
+        const tcp::resolver::results_type& results);
 
     void
-    on_connect(beast::error_code ec, tcp::resolver::results_type::endpoint_type ep);
+    on_connect(const beast::error_code &ec, const tcp::resolver::results_type::endpoint_type &ep);
 
     void
-    on_ssl_handshake(beast::error_code ec);
+    on_ssl_handshake(const beast::error_code &ec);
 
     void
-    on_handshake(beast::error_code ec);
+    on_handshake(const beast::error_code &ec);
 
     void
     on_write(
-        beast::error_code ec,
+        const beast::error_code &ec,
         std::size_t bytes_transferred);
 
     void
     on_read(
-        beast::error_code ec,
+        const beast::error_code &ec,
         std::size_t bytes_transferred);
 
     void
-    on_close(beast::error_code ec);
+    on_close(const beast::error_code &ec);
 };
 
 #endif //BINANCE_CONSUMER_SESSION_H

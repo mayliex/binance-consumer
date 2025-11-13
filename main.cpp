@@ -23,11 +23,12 @@ int main(int argc, char** argv)
     auto const endpoint = "/ws/btcusdt@trade";
 
     auto kafka_host = "localhost:19092";
+    auto kafka_topic = "binance_btcusdt";
 
     std::shared_ptr<kafka_client> kc = std::make_shared<kafka_client>(kafka_host);
 
     session_controller sc{kc};
-    sc.run(host, port, endpoint);
+    sc.run(host, port, endpoint, kafka_topic);
 
     printf("exited\n");
     return EXIT_SUCCESS;

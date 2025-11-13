@@ -23,10 +23,10 @@ class session_controller {
     // The SSL context is required, and holds certificates
     ssl::context ctx_{ssl::context::tlsv12_client};
 public:
-    session_controller(std::shared_ptr<kafka_client> kafka_client):
+    session_controller(const std::shared_ptr<kafka_client> &kafka_client):
         kafka_client_(kafka_client) {}
 
-    void run(const char* host, const char* port, const char* endpoint) {
+    void run(const char* host, const char* port, const char* endpoint, const char* kafka_topic) {
         // Verify the remote server's certificate
         ctx_.set_verify_mode(ssl::verify_peer);
 
@@ -34,7 +34,7 @@ public:
         load_root_certificates(ctx_);
 
         // Launch the asynchronous operation
-        std::make_shared<session>(ioc_, ctx_, kafka_client_)->run(host, port, endpoint);
+        std::make_shared<session>(ioc_, ctx_, kafka_client_, kafka_topic)->run(host, port, endpoint);
 
         // Run the I/O service. The call will return when
         // the socket is closed.

@@ -39,7 +39,7 @@ public:
         printf("kafka_client: created\n");
     }
 
-    void write(const char* topic, void* payload, int payload_len) {
+    void write(const char* topic, void* payload, const std::size_t payload_len) const {
         retry:
             const RdKafka::ErrorCode err = producer_->produce(
                 /* Topic name */
@@ -82,7 +82,15 @@ public:
             }
         }
 
-        printf("kafka_client: Enqueued message (%d bytes) for topic %s\n", payload_len, topic);
+        printf("kafka_client: Enqueued message (%lu bytes) for topic %s\n", payload_len, topic);
+
+        producer_->flush(10 * 1000 /* wait for max 10 seconds */);
+
+        if (producer_->outq_len() > 0)
+            std::cerr << "% " << producer_->outq_len()
+                      << " message(s) were not delivered" << std::endl;
+
+        printf("kafka_client: Message sent (%lu bytes) for topic %s\n", payload_len, topic);
     }
 };
 

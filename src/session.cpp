@@ -9,7 +9,7 @@
 
 // Report a failure
 void
-fail(beast::error_code ec, char const* what)
+fail(const beast::error_code &ec, char const* what)
 {
     std::cerr << what << ": " << ec.message() << "\n";
 }
@@ -50,8 +50,8 @@ session::run(
 
 void
 session::on_resolve(
-    beast::error_code ec,
-    tcp::resolver::results_type results)
+    const beast::error_code &ec,
+    const tcp::resolver::results_type& results)
 {
     if(ec)
         return fail(ec, "resolve");
@@ -70,7 +70,7 @@ session::on_resolve(
 }
 
 void
-session::on_connect(beast::error_code ec, tcp::resolver::results_type::endpoint_type ep)
+session::on_connect(const beast::error_code &ec, const tcp::resolver::results_type::endpoint_type &ep)
 {
     if(ec)
         return fail(ec, "connect");
@@ -96,7 +96,7 @@ session::on_connect(beast::error_code ec, tcp::resolver::results_type::endpoint_
 }
 
 void
-session::on_ssl_handshake(beast::error_code ec)
+session::on_ssl_handshake(const beast::error_code &ec)
 {
     if(ec)
         return fail(ec, "ssl_handshake");
@@ -129,7 +129,7 @@ session::on_ssl_handshake(beast::error_code ec)
 }
 
 void
-session::on_handshake(beast::error_code ec)
+session::on_handshake(const beast::error_code &ec)
 {
     if(ec)
         return fail(ec, "handshake");
@@ -151,7 +151,7 @@ session::on_handshake(beast::error_code ec)
 
 void
 session::on_write(
-    beast::error_code ec,
+    const beast::error_code &ec,
     std::size_t bytes_transferred)
 {
     boost::ignore_unused(bytes_transferred);
@@ -169,7 +169,7 @@ session::on_write(
 
 void
 session::on_read(
-    beast::error_code ec,
+    const beast::error_code &ec,
     std::size_t bytes_transferred)
 {
     boost::ignore_unused(bytes_transferred);
@@ -179,7 +179,7 @@ session::on_read(
 
     std::cout << beast::make_printable(buffer_.data()) << " by thread ID:" << std::hash<std::thread::id>()(std::this_thread::get_id()) << std::endl;
 
-    kafka_client_->write("binance_btcusdt", buffer_.data().data(), buffer_.size());
+    kafka_client_->write(kafka_topic_, buffer_.data().data(), buffer_.size());
 
     printf("message sent\n");
 
@@ -191,7 +191,7 @@ session::on_read(
 }
 
 void
-session::on_close(beast::error_code ec)
+session::on_close(const beast::error_code &ec)
 {
     if(ec)
         return fail(ec, "close");
@@ -202,4 +202,3 @@ session::on_close(beast::error_code ec)
     std::cout << beast::make_printable(buffer_.data()) << std::endl;
 }
 
-//------------------------------------------------------------------------------
